@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simulador educacional de curvas tempo × corrente de disjuntores termomagnéticos.">
+  <meta name="theme-color" content="#08111f">
+  <title>BreakerLab — Curvas tempo × corrente</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#simulador">Pular para o simulador</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="BreakerLab — início">
+      <span class="brand-mark" aria-hidden="true">∿</span>
+      <span>Breaker<span>Lab</span></span>
+    </a>
+    <div class="top-actions">
+      <span class="status"><i></i> Simulação local</span>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Alternar tema" title="Alternar tema">◐</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="pageTitle">
+      <div>
+        <p class="eyebrow">Engenharia elétrica · Proteção de circuitos</p>
+        <h1 id="pageTitle">Curvas <em>tempo × corrente</em>,<br>sem complicação.</h1>
+        <p class="lede">Explore o comportamento térmico e magnético de disjuntores de baixa tensão em uma visualização log-log interativa.</p>
+      </div>
+      <div class="intro-note">
+        <strong>Como ler</strong>
+        <p>O eixo horizontal mostra múltiplos da corrente nominal (I/In). O vertical estima o tempo de atuação em segundos.</p>
+      </div>
+    </section>
+
+    <section class="workspace" id="simulador" aria-label="Área do simulador">
+      <aside class="controls" aria-labelledby="configTitle">
+        <div class="section-heading">
+          <div><span>01</span><h2 id="configTitle">Configuração</h2></div>
+          <button class="text-button" id="resetButton" type="button">Redefinir</button>
+        </div>
+
+        <fieldset>
+          <legend>Curva de disparo</legend>
+          <div class="curve-tabs" id="curveTabs">
+            <button type="button" data-curve="B"><b>B</b><small>3–5 × In</small></button>
+            <button class="active" type="button" data-curve="C"><b>C</b><small>5–10 × In</small></button>
+            <button type="button" data-curve="D"><b>D</b><small>10–20 × In</small></button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="ratedCurrent">Corrente nominal (In)</label>
+          <div class="input-unit"><input id="ratedCurrent" type="number" min="1" max="125" step="1" value="20"><span>A</span></div>
+          <input id="ratedCurrentRange" class="range" type="range" min="1" max="125" value="20" aria-label="Corrente nominal em ampères">
+          <div class="range-labels"><span>1 A</span><span>125 A</span></div>
+        </div>
+
+        <div class="field">
+          <label for="testMultiple">Ponto de análise</label>
+          <div class="input-unit"><input id="testMultiple" type="number" min="1.01" max="30" step="0.1" value="6"><span>× In</span></div>
+          <p class="hint" id="testCurrentText">Corrente aplicada: 120 A</p>
+        </div>
+
+        <label class="switch-row">
+          <span><strong>Comparar curvas</strong><small>Exibir B, C e D simultaneamente</small></span>
+          <input id="compareToggle" type="checkbox" role="switch"><i aria-hidden="true"></i>
+        </label>
+
+        <div class="result-card" aria-live="polite">
+          <span>Tempo estimado na curva <b id="resultCurve">C</b></span>
+          <strong id="resultTime">—</strong>
+          <small id="resultRegion">Região de atuação</small>
+        </div>
+      </aside>
+
+      <section class="chart-panel" aria-labelledby="chartTitle">
+        <div class="chart-header">
+          <div><span class="section-number">02</span><h2 id="chartTitle">Visualização da curva</h2></div>
+          <div class="chart-actions">
+            <button id="downloadCsv" type="button">↓ CSV</button>
+            <button id="downloadPng" type="button">↓ PNG</button>
+          </div>
+        </div>
+        <div class="legend" id="customLegend" aria-label="Legenda do gráfico"></div>
+        <div class="chart-wrap"><canvas id="tripChart" aria-label="Gráfico logarítmico de tempo por múltiplo da corrente nominal" role="img"></canvas></div>
+        <div class="chart-footer"><span>← Região térmica</span><span>Região magnética →</span></div>
+      </section>
+    </section>
+
+    <section class="data-section" aria-labelledby="tableTitle">
+      <div class="section-heading"><div><span>03</span><h2 id="tableTitle">Pontos de referência</h2></div><p>Valores calculados para a configuração atual</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Múltiplo (I/In)</th><th>Corrente aplicada</th><th>Tempo estimado</th><th>Região</th></tr></thead>
+          <tbody id="referenceTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="method" aria-labelledby="methodTitle">
+      <span class="section-number">04</span>
+      <div><h2 id="methodTitle">Sobre o modelo</h2><p>As curvas são aproximações matemáticas didáticas das faixas típicas de disjuntores termomagnéticos B, C e D. Tolerâncias, temperatura ambiente, estado térmico e dados do fabricante alteram o comportamento real.</p></div>
+      <div class="warning"><strong>Uso acadêmico</strong><p>Não utilize esta simulação como critério único para dimensionamento ou coordenação de proteção.</p></div>
+    </section>
+  </main>
+
+  <footer><span>BreakerLab · Simulador educacional</span><span>HTML · CSS · JavaScript · Chart.js</span></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
